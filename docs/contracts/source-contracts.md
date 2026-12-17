@@ -126,7 +126,69 @@ Every ingested record must include:
 - Refunds cannot exceed the net line amount.
 - Invalid records must be quarantined.
 
-## Additional Planned Contracts
 
-Suppliers, warehouses, payments and stock movements
-will be detailed before their implementation.
+## 9. Suppliers — PostgreSQL
+
+| Field | Data Type | Constraint |
+|---|---|---|
+| supplier_id | BIGINT | Primary key |
+| supplier_name | VARCHAR | Required |
+| country | VARCHAR | Required |
+| city | VARCHAR | Required |
+| updated_at | TIMESTAMP | Required |
+
+Grain: One supplier.
+
+## 10. Warehouses — PostgreSQL
+
+| Field | Data Type | Constraint |
+|---|---|---|
+| warehouse_id | BIGINT | Primary key |
+| warehouse_name | VARCHAR | Required |
+| city | VARCHAR | Required |
+| region | VARCHAR | Required |
+| capacity | INTEGER | Positive |
+| updated_at | TIMESTAMP | Required |
+
+Grain: One warehouse.
+
+## 11. Payments — PostgreSQL
+
+| Field | Data Type | Constraint |
+|---|---|---|
+| payment_id | BIGINT | Primary key |
+| order_id | BIGINT | Foreign key |
+| payment_date | TIMESTAMP | Required |
+| amount | DECIMAL(15,3) | Positive |
+| payment_method | VARCHAR | CASH, CARD or TRANSFER |
+| status | VARCHAR | SUCCESS, FAILED or PENDING |
+| updated_at | TIMESTAMP | Required |
+
+Grain: One payment transaction.
+
+No real banking or card information is stored.
+
+## 12. Stock Movements — PostgreSQL
+
+| Field | Data Type | Constraint |
+|---|---|---|
+| movement_id | BIGINT | Primary key |
+| product_id | BIGINT | Foreign key |
+| warehouse_id | BIGINT | Foreign key |
+| movement_date | TIMESTAMP | Required |
+| movement_type | VARCHAR | IN or OUT |
+| quantity | INTEGER | Positive |
+| updated_at | TIMESTAMP | Required |
+
+Grain: One stock movement.
+
+IN increases inventory.
+OUT decreases inventory.
+
+## Additional Conventions
+
+- All event timestamps use UTC.
+- Customer IDs link ERP orders to CRM customers.
+- Cross-source relationships are validated during ingestion.
+- Inventory quantities must remain non-negative.
+- All personal and commercial data is fictional.
